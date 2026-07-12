@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaCleaner Activity Automator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0d0e12;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-glow: rgba(139, 92, 246, 0.15);
+      --accent-color: #8b5cf6;
+      --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      --danger-color: #ef4444;
+      --danger-gradient: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      --success-color: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 340px;
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      padding: 20px 16px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo-container {
+      width: 36px;
+      height: 36px;
+      background: var(--accent-gradient);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .logo-container svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+    }
+
+    .header-text h1 {
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .automation-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    button.primary {
+      background: var(--accent-gradient);
+      border: none;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+    }
+
+    button.primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    button.danger {
+      background: var(--danger-gradient);
+      border: none;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    }
+
+    button.danger:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* Status Dashboard */
+    .status-dashboard {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .status-label {
+      color: var(--text-muted);
+    }
+
+    .status-value {
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .status-value.idle {
+      color: var(--text-muted);
+    }
+
+    .status-value.running {
+      color: var(--success-color);
+      animation: pulse 1.5s infinite;
+    }
+
+    .log-box {
+      font-family: monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 8px;
+      border-radius: 6px;
+      max-height: 60px;
+      overflow-y: auto;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .stop-container {
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .stop-container.active {
+      display: block;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+
+    footer {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* Sidebar Mode Adaptive Styles overrides (35% smaller compact styles) */
+    body.sidebar-mode {
+      width: 100% !important;
+      height: 100vh !important;
+      padding: 0 !important;
+      background-color: #0d0e12 !important;
+      position: relative !important;
+    }
+    body.sidebar-mode .container {
+      border: none !important;
+      border-radius: 0 !important;
+      height: 100% !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 12px 10px 30px !important;
+    }
+    body.sidebar-mode footer {
+      position: absolute !important;
+      bottom: 10px !important;
+      left: 0 !important;
+      width: 100% !important;
+      text-align: center !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #0d0e12 !important;
+      z-index: 9999 !important;
+    }
+    body.sidebar-mode header {
+      gap: 6px !important;
+      margin-bottom: 12px !important;
+      padding-bottom: 8px !important;
+    }
+    body.sidebar-mode .logo-container {
+      width: 28px !important;
+      height: 28px !important;
+      border-radius: 8px !important;
+    }
+    body.sidebar-mode .logo-container svg {
+      width: 16px !important;
+      height: 16px !important;
+    }
+    body.sidebar-mode .header-text h1 {
+      font-size: 13px !important;
+    }
+    body.sidebar-mode .header-text p {
+      font-size: 9px !important;
+    }
+    body.sidebar-mode .section-title {
+      font-size: 9.5px !important;
+      letter-spacing: 0.5px !important;
+      margin-bottom: 6px !important;
+    }
+    body.sidebar-mode .automation-group {
+      gap: 8px !important;
+      margin-bottom: 12px !important;
+    }
+    body.sidebar-mode .card {
+      padding: 8px !important;
+      border-radius: 8px !important;
+    }
+    body.sidebar-mode .btn-grid {
+      gap: 5px !important;
+      margin-top: 6px !important;
+    }
+    body.sidebar-mode button {
+      font-size: 10px !important;
+      padding: 6px 8px !important;
+      border-radius: 6px !important;
+    }
+    body.sidebar-mode .status-dashboard {
+      border-radius: 8px !important;
+      padding: 8px 6px !important;
+      margin-bottom: 10px !important;
+    }
+    body.sidebar-mode .status-row {
+      font-size: 11px !important;
+      margin-bottom: 4px !important;
+    }
+    body.sidebar-mode .log-box {
+      font-size: 9px !important;
+      padding: 6px !important;
+      border-radius: 4px !important;
+      max-height: 45px !important;
+    }
+    body.sidebar-mode .limit-card {
+      padding: 6px 8px !important;
+      margin-bottom: 8px !important;
+    }
+    body.sidebar-mode #limitInput {
+      width: 42px !important;
+      font-size: 10px !important;
+      padding: 3px 4px !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header style="flex-wrap: wrap; gap: 12px 10px;">
+      <div class="logo-container">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+        </svg>
+      </div>
+      <div class="header-text" style="flex: 1;">
+        <h1>InstaCleaner Pro</h1>
+        <p>Activity Automation Hub</p>
+      </div>
+      <button id="btnToggleSidebar" style="width: 100%; font-size: 11px; padding: 6px 10px; font-weight: 600; border: 1px solid rgba(139, 92, 246, 0.3); background: rgba(139, 92, 246, 0.1);">Dock to Sidebar</button>
+    </header>
+
+    <!-- Status Section -->
+    <div class="status-dashboard">
+      <div class="status-row">
+        <span class="status-label">Automation Status</span>
+        <span class="status-value idle" id="statusVal">Idle</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Likes Unliked</span>
+        <span class="status-value" id="likesCountVal" style="color: var(--text-main);">0</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Comments Deleted</span>
+        <span class="status-value" id="commentsCountVal" style="color: var(--text-main);">0</span>
+      </div>
+      <div class="log-box" id="logBox">Waiting for command...</div>
+    </div>
+
+    <!-- Stop Button Container -->
+    <div class="stop-container" id="stopContainer">
+      <button class="danger" id="stopBtn" style="width: 100%;">Stop Automation</button>
+    </div>
+
+    <!-- Limit Input Section -->
+    <div class="card limit-card" style="margin-bottom: 12px; padding: 10px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px;">
+        <div>
+          <span style="color: var(--text-main); font-weight: 500;">Total Cleanup Limit</span>
+          <div style="font-size: 9px; color: var(--text-muted); margin-top: 1px;">Enter any number > 0</div>
+        </div>
+        <input type="number" id="limitInput" value="10" min="1" style="
+          width: 50px;
+          background: rgba(0,0,0,0.3);
+          border: 1px solid var(--border-color);
+          border-radius: 6px;
+          color: var(--text-main);
+          padding: 4px 6px;
+          font-family: inherit;
+          font-size: 12px;
+          text-align: center;
+        ">
+      </div>
+      <button id="btnCleanBoth" class="primary" style="
+        width: 100%;
+        margin-top: 8px;
+        background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+        border: none;
+        box-shadow: 0 4px 12px rgba(236, 72, 153, 0.2);
+        font-weight: 600;
+      ">Clean Up Both</button>
+    </div>
+
+    <!-- Actions Section -->
+    <div class="automation-group">
+      <!-- Likes Card -->
+      <div class="card">
+        <div class="section-title">Likes Cleanup</div>
+        <div class="btn-grid">
+          <button id="btnUnlikeRecent" class="primary">Unlike Recent</button>
+          <button id="btnUnlikeAll">Bulk Unlike All</button>
+        </div>
+      </div>
+
+      <!-- Comments Card -->
+      <div class="card">
+        <div class="section-title">Comments Cleanup</div>
+        <div class="btn-grid">
+          <button id="btnDeleteRecent" class="primary">Delete Recent</button>
+          <button id="btnDeleteAll">Bulk Delete All</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      BlueDragon320 :)
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
